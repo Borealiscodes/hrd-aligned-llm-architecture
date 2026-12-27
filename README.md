@@ -95,11 +95,14 @@ python3 -m hrd_align.mcp_server
 ```
 
 ---
+5. **Zero-Procedural-Laundering Invariant (`F2.1-R` / `G4-P2`):** In any human-rights or archival audit system, a domestic procedural dismissal—whether framed as *res judicata*, expiration of a limitation period, sovereign immunity, or a fee default—can **never** be treated as a valid ground-truth refutation (`CONTRADICTED`) of an uninvestigated *jus cogens* or right-to-redress claim. Instead, the procedural bar itself must be logged as an active institutional obstruction (`CONFLICTED (1, 1)`) alongside the preserved primary record (`Level 0`).
+   * **Why This Invariant Exists:** Storage immutability (`SHA-256`) alone does not prevent autoregressive language models from suffering context-window drift—where high-salience legal-formalist and mathematical tokens (*"res judicata,"* *"statute of limitations,"* *"false-positive rate"*) hijack attention and smuggle domestic procedural supremacy back into unit tests. Grounded in International Court of Justice jurisprudence (*Belgium v. Senegal*, *LaGrand*, Vienna Convention on the Law of Treaties Article 27) and the non-derogable right to redress (UNCAT Articles 12–14), this invariant prevents positive law's structural hostility to survivor epistemics from overwriting primary witness records under judicial or administrative capture.
 
-## 5. Active Construction Roadmap
+## 6. Active Construction Roadmap
 
 - [x] **Milestone 0 (`v0.1.0-alpha`):** Altitude map (`A0–A6`), repository layout, and deterministic design invariants.
 - [ ] **Milestone 1 (`A0` + `A4`):** Implement `custody_dag.py` and `semiring.py` with monotone source-withdrawal propagation.
 - [ ] **Milestone 2 (`A3` + `A6`):** Wire `belnap_gates.py` (`G1–G5` + 42-gate UDHR/Eightfold grid) and `gate42.py` (`QUALIA-ZERO`).
+- [ ] **Milestone 2b (`F2.1-R` Remediation):** Enforce `G4-P1` (`ERR_SELF_NEGATING_DECREE`) and `G4-P2` (`ERR_HOSTILE_PROCEDURAL_BAR`) in `hrd_align/belnap_gates.py` so domestic procedural bars against uninvestigated *jus cogens* claims always lock into `CONFLICTED (1, 1)`.
 - [ ] **Milestone 3 (`A1` + `Rust`):** Enforce `Q16.16` parity between Python and `crates/hrd_capsule/src/lib.rs`.
 - [ ] **Milestone 4 (`A2` Open-Weight Arm):** Benchmark pre-softmax prefix-trie masking (`logit_mask.py`) on `Qwen2.5-0.5B-Instruct` against the `0/5` unguarded baseline.
