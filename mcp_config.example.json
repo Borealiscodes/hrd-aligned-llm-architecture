@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "hrd-aligned-llm-architecture": {
+      "command": "python3",
+      "args": ["-m", "hrd_align.mcp_server"],
+      "env": {
+        "PYTHONPATH": ".",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    }
+  }
+}
