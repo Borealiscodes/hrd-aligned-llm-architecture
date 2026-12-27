@@ -195,7 +195,7 @@ Before committing any output generated in a fresh session:
 * [ ] Verify all statutory and case citations against primary texts (`Cornell LII`, `ICJ-CIJ`, `OHCHR`, `Justia`).
 * [ ] Append `AI-Summary-Provenance:` metadata in the Git commit trailer to keep synthetic scaffolding (`K`) auditable against primary records (`Level 0`).
 
-# Original Specimen 
+# ⚠️ ORIGINAL FALISIFIED SPECIMEN 
 
 ## Abstract
 
