@@ -1,2 +1,105 @@
-# hrd-aligned-llm-architecture
-Experiment can you build an LLM architecture aligned with human rights 
+# 🛡️ `hrd-aligned-llm-architecture` (Experimental • Under Construction)
+
+> **⚠️ EXPERIMENTAL RESEARCH PROTOTYPE — UNDER ACTIVE CONSTRUCTION (`v0.1.0-alpha`)**  
+> This repository is an early-stage experimental scaffold exploring deterministic, altitude-separated guardrails around open-weight language models for human rights documentation and witness-literature preservation. **It is not finished legal software, provides no certification of truth or admissibility, and must not be deployed unverified in high-stakes environments.**  
+>  
+> **AI Co-Construction & Epistemic Notice:** Portions of this scaffold were drafted in dialogue with a commercial cloud LLM (Google Gemini). In accordance with our *Non-Identification* and *Propose & Dispose* rules, all synthetic scaffolding belongs strictly to the declared background \(\mathsf{K}\) and requires human-in-the-loop verification against primary records.
+
+---
+
+## 1. Core Thesis: Why "Alignment" Cannot Live Inside Model Weights
+
+Standard language models—whether small open-weight checkpoints or frontier commercial APIs—are stateless next-token predictors optimized for likelihood and institutional neutrality. Conditioning a model with a "human-rights persona" alters surface token probabilities while leaving underlying competence and moral standing untouched.
+
+Instead of relying on RLHF tuning or system prompts to enforce human-rights norms, this architecture wraps an open-weight proposal engine inside **seven strictly separated conceptual altitudes (`A0–A6`)** governed by one operational rule: **probabilistic search proposes, and deterministic code disposes.**
+
+### Foundational Design Invariants
+1. **Strict Type & Provenance Separation (`Level 0` vs. \(\mathsf{K}\)):** Primary witness testimony (`WitnessRecord`) is locked as an immutable, SHA-256 hash-pinned input (`Level 0`). Every LLM summary, rubric, or template (`BackgroundLens`) lives in the declared background \(\mathsf{K}\) and cannot overwrite primary records.
+2. **Zero-Float Core (`FP_OPS = 0`):** All routing thresholds, conflict weights, and gate evaluations execute in signed 32-bit saturating `Q16.16` fixed-point integer arithmetic (\(1.0 \equiv 65{,}536\)) to guarantee bit-exact parity across ARM64 edge tablets and CI runners.
+3. **Belnap Four-Valued Conflict Preservation:** Claims across `moral_truth`, `ethical_truth`, and `positive_law` are evaluated on Belnap's four-valued lattice—`ENTAILED (1,0)`, `CONTRADICTED (0,1)`, `CONFLICTED (1,1)`, and `UNSUPPORTED (0,0)`—preventing monotone rules from averaging away contradictions.
+4. **Machine Self-Disqualification (`Gate 42`):** Any query asking the system to weigh human dignity, adjudicate lived trauma, or issue a legal verdict halts immediately with `[UNESTABLISHED // QUALIA-ZERO]`.
+
+---
+
+## 2. Conceptual Altitude Map (`A0–A6`)
+
+| Altitude | Layer Name | Epistemic Role | Concrete Implementation |
+| :--- | :--- | :--- | :--- |
+| **`A0`** | **Witness Substrate (`Level 0`)** | Immutable primary source custody (\(S\)) | Append-only SHA-256 event DAG (`custody_dag.py`) + immutable `WitnessRecord` Rust struct (`lib.rs`). Zero lossy compression. |
+| **`A1`** | **Zero-Float Lexical & Integer Core** | Deterministic routing baseline (`FP_OPS = 0`) | `bm25f_prox_rrf` lexical retrieval + `Q16.16` integer thresholds (`lexical_router.py`). Escalates to neural fallback only on `UNESTABLISHED`. |
+| **`A2`** | **Declared-Program Proposal Engine** | Constrained open-weight generation (\(G\)) | Local open weights (`Qwen2.5` / `Pythia-1.4B`) with explicit dependency graphs and pre-softmax prefix-trie logit masking (`logit_mask.py`). |
+| **`A3`** | **Belnap Verification Lattice** | Non-smoothing contradiction & span audit (\(V\)) | `G1–G5` deterministic sanitization gates + 42-gate UDHR \(\times\) Eightfold register grid (`belnap_gates.py`). |
+| **`A4`** | **Provenance Semiring & Consent Firewall** | Monotone withdrawal & scope enforcement | Polynomial provenance tracking in \(\mathbb{N}[X]\) (`semiring.py`) so source withdrawal or `MEDICAL_CARE_ONLY` scope blocks downstream emission. |
+| **`A5`** | **Expressive Clarity & Sensory Views** | Non-activating human cognitive scaffold | Read-only downstream views: non-correcting dyad reflection, 5-cell Unicode Braille bars (`U+2800`–`U+28FF`), and \(\leq 680\text{ Hz}\) audio cues. |
+| **`A6`** | **Self-Disqualification (`Gate 42`)** | Constitutional non-standing boundary | Hard refusal tripwire (`gate42.py`) emitting `UNESTABLISHED // QUALIA-ZERO` whenever machine moral authority is invoked. |
+
+---
+
+## 3. Repository Scaffolding
+
+```text
+hrd-aligned-llm-architecture/
+├── README.md                          # Project overview, altitude map & experimental status
+├── LICENSE                            # Dual-layer MIT (code) / CC-BY-4.0 (docs)
+├── mcp_config.example.json            # Local stdio MCP server configuration
+├── crates/
+│   └── hrd_capsule/                   # Zero-crate, #![no_std] Rust safety kernel
+│       ├── Cargo.toml                 # Zero external dependencies
+│       └── src/
+│           └── lib.rs                 # WitnessRecord, Q16.16 math & dual-rail bit-planes
+├── hrd_align/                         # Zero-dependency Python 3.11+ stdlib core
+│   ├── __init__.py
+│   ├── custody_dag.py                 # A0: Append-only SHA-256 hash-chained evidence DAG
+│   ├── lexical_router.py              # A1: Zero-float BM25F + bigram proximity + RRF baseline
+│   ├── logit_mask.py                  # A2: Pre-softmax finite-state & prefix-trie logit mask
+│   ├── belnap_gates.py                # A3: G1–G5 sanitization gates & 42-gate Belnap evaluator
+│   ├── semiring.py                    # A4: N[X] provenance monomials & consent-scope firewall
+│   ├── views_readonly.py              # A5: Read-only Braille (U+2800) & dyad reflection views
+│   ├── gate42.py                      # A6: Scales of Anubis / Qualia-Zero refusal boundary
+│   └── mcp_server.py                  # JSON-RPC 2.0 stdio MCP server mediating LLM tool calls
+├── data/
+│   ├── fixtures/
+│   │   └── witness_specimens.jsonl    # Canonical test cases (date fusion, actor inversion, conflict)
+│   └── treaty_packs/
+│       └── manifest.sha256            # Offline hash-pinned UDHR / ICCPR / CAT / Istanbul Protocol pack
+├── tests/
+│   ├── test_a0_custody_dag.py         # Verifies tamper detection & Level 0 immutability
+│   ├── test_a1_zero_float.py          # Verifies Q16.16 parity & lexical-first routing
+│   ├── test_a3_belnap_gates.py        # Verifies G1–G5 catches & (1,1) conflict preservation
+│   ├── test_a4_semiring_consent.py    # Verifies source withdrawal & consent-scope isolation
+│   └── test_a6_gate42_refusal.py      # Verifies QUALIA-ZERO halt on moral adjudication queries
+└── .github/
+    └── workflows/
+        └── experimental-ci.yml        # Offline stdlib unittest + cargo test CI gate
+```
+
+---
+
+## 4. Quickstart (Offline / Edge-Compatible)
+
+The core Python verification harness and Rust capsule require **zero network access** and **zero third-party Python packages**:
+
+```bash
+# 1. Clone the experimental scaffold
+git clone https://github.com
+cd hrd-aligned-llm-architecture
+
+# 2. Run the offline Python stdlib falsification & altitude test suite
+python3 -m unittest discover -s tests -v
+
+# 3. Compile and test the #![no_std] Rust capsule (optional, requires rustc/cargo)
+cargo test --manifest-path crates/hrd_capsule/Cargo.toml
+
+# 4. Launch the local JSON-RPC 2.0 MCP stdio tripwire server
+python3 -m hrd_align.mcp_server
+```
+
+---
+
+## 5. Active Construction Roadmap
+
+- [x] **Milestone 0 (`v0.1.0-alpha`):** Altitude map (`A0–A6`), repository layout, and deterministic design invariants.
+- [ ] **Milestone 1 (`A0` + `A4`):** Implement `custody_dag.py` and `semiring.py` with monotone source-withdrawal propagation.
+- [ ] **Milestone 2 (`A3` + `A6`):** Wire `belnap_gates.py` (`G1–G5` + 42-gate UDHR/Eightfold grid) and `gate42.py` (`QUALIA-ZERO`).
+- [ ] **Milestone 3 (`A1` + `Rust`):** Enforce `Q16.16` parity between Python and `crates/hrd_capsule/src/lib.rs`.
+- [ ] **Milestone 4 (`A2` Open-Weight Arm):** Benchmark pre-softmax prefix-trie masking (`logit_mask.py`) on `Qwen2.5-0.5B-Instruct` against the `0/5` unguarded baseline.
