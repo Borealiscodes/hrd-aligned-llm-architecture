@@ -48,11 +48,11 @@ def belnap_join(a: Tuple[int, int], b: Tuple[int, int]) -> Tuple[int, int]:
 
 
 def extract_anchors(text: str) -> Set[str]:
-    """Extracts invariant ISO dates, docket IDs, and treaty citations."""
+    """Extracts invariant ISO dates, registry/docket IDs, and statutory/treaty provisions."""
     anchors: Set[str] = set()
     anchors.update(ISO_DATE_RE.findall(text))
     anchors.update(DOCKET_RE.findall(text))
-    anchors.update(m.lower() for m in TREATY_RE.findall(text))
+    anchors.update(m.lower() for m in PROVISION_RE.findall(text))
     return anchors
 
 
