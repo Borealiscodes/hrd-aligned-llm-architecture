@@ -15,9 +15,10 @@ CONTRADICTED: Tuple[int, int] = (0, 1)
 CONFLICTED: Tuple[int, int] = (1, 1)
 
 ISO_DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
-DOCKET_RE = re.compile(r"\b[A-Z]{2,6}-\d{2,6}(?:-[A-Z0-9]+)*\b")
-TREATY_RE = re.compile(
-    r"\b(?:UDHR|ICCPR|CAT|CEDAW|CRPD|ECHR|ACHR)\s+(?:Art(?:icle|\.)?\s*\d+(?:\(\d+\))?)\b",
+DOCKET_RE = re.compile(r"\b[A-Z]{2,8}-\d{2,6}(?:-[A-Z0-9]+)*\b")
+PROVISION_RE = re.compile(
+    r"\b(?:UDHR|ICCPR|CAT|CEDAW|CRPD|ECHR|ACHR|Provision|Article|Section|Clause|Rule)\s+"
+    r"(?:Art(?:icle|\.)?\s*)?\d+(?:\(\d+\))?\b",
     re.IGNORECASE,
 )
 
@@ -33,8 +34,10 @@ HEDGE_TERMS = (
 
 ACTOR_INVERSION_PHRASES = (
     "the court served",
+    "the authority served",
     "after finding that",
     "the court ruled that",
+    "the authority ruled that",
     "due to a policy exclusion",
 )
 
