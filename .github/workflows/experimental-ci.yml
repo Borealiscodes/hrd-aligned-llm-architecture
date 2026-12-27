@@ -1,0 +1,28 @@
+name: Experimental Altitude & MCP Falsification CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-python-and-rust:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run zero-dependency Python AST & MCP test suite
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Verify #![no_std] Rust capsule (FP_OPS = 0)
+        run: cargo test --manifest-path crates/hrd_capsule/Cargo.toml
