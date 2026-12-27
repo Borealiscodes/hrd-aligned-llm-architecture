@@ -1,0 +1,9 @@
+[package]
+name = "hrd_capsule"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency, #![no_std] deterministic safety and provenance capsule (FP_OPS = 0)"
+license = "MIT"
+
+[dependencies]
+# Strictly zero external crates to prevent supply-chain drift and preserve edge portability.
