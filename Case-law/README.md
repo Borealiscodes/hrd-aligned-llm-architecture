@@ -128,6 +128,73 @@ Pair the table with simple, reproducible counts derived directly from the `.json
 3. **Preserve Negative & Contradictory Cases:** Never delete false starts or contradictory turns from the `.jsonl` log; tag them (`"superseded_by": "turn_23"`) so longitudinal drift itself remains measurable.
 
 ----
+
+# Session Handoff & Context Hygiene Protocol: Preventing KV-Cache Saturation & Drift Across LLM Sessions
+
+When conducting multi-turn legal synthesis, statutory mapping, or software architecture drafting with cloud Large Language Models (LLMs), long conversational histories and raw DOM scrapes degrade output reliability—inducing rate-distortion compression ($\lambda > 0$), chronological inversions, and sycophantic post-hoc rationalization. 
+
+This protocol establishes a deterministic **session handoff workflow** to reset context windows cleanly while preserving primary-source provenance (`Level 0`) and strict separation from synthetic scaffolding (`K`).
+
+---
+
+## 1. When to Trigger a Session Handoff (Hard Thresholds)
+Initiate a fresh session immediately when any of the following conditions occur:
+1. **Context Load Saturation:** Cumulative session input exceeds **~60–80 KB** (e.g., ingesting 2+ full webpage/repository DOM scrapes alongside 15+ turns of dialogue).
+2. **Silent Truncation or Phantom Pointers:** The assistant drops output mid-generation or references text it failed to emit.
+3. **Framing Drift / Sycophantic Reversal:** The assistant begins hedging primary facts (*"alleged"*), laundering procedural dismissals as substantive refutations, or reversing prior causal claims to match user pushback.
+4. **Domain Shift:** Transitioning from abstract black-letter doctrine to applied primary-record indexing or code generation.
+
+---
+
+## 2. Five Rules for High-Integrity Handoff Prompts
+1. **Never Paste Raw HTML or Unfiltered DOM Scrapes:** Extract only the relevant `.md` section, statutory text, or `.jsonl` specimen lines.
+2. **Anchor Every Date in ISO-8601 (`YYYY-MM-DD`):** Eliminate `MM/DD/YY` vs. `DD/MM/YY` ambiguity before passing timelines into a new window.
+3. **Declare Provenance Boundaries (`Level 0` vs. `K`):** Explicitly instruct the model which facts are hash-pinned primary records (`Level 0`) and which tasks are synthetic drafting (`K`).
+4. **Enforce Belnap Conflict Preservation:** Prohibit the model from averaging away or smoothing contradictions between domestic procedural bars and international treaty duties (`CONFLICTED (1,1)`).
+5. **Scope Output to Single Modular Turns:** Request one discrete artifact per turn (e.g., *one* preprint section, *one* Python module, or *one* JSONL fixture) to stay well below single-turn output compression ceilings.
+
+---
+
+## 3. Reusable Handoff Prompt Templates
+
+### Template A: Legal & Preprint Synthesis Handoff
+> **CONTEXT RESET — STRICT PROVENANCE MODE**  
+> **Task:** Draft `[Section X / Turn Y]` of `[Preprint Title]` in standard Markdown (`.md`).  
+> **Locked Ground Truth (`Level 0` — Do Not Alter, Smooth, or Qualify with "Alleged"):**  
+> - Canonical Dates (`ISO-8601`): `[YYYY-MM-DD: Event summary]`  
+> - Verified Citations & Dockets: `[Case Name, Citation / Docket No.]`  
+> **Doctrinal Invariants:**  
+> - Apply ICJ holdings (*Belgium v. Senegal*, 2012; *LaGrand*, 2001; VCLT Art. 27): domestic procedural bars, fee gates, and dualist non-self-execution (*Medellín v. Texas*, 2008) do not extinguish affirmative treaty breaches (UNCAT Arts. 12–14).  
+> - Preserve unresolved conflicts between domestic dismissals and international obligations as `CONFLICTED (1,1)`.  
+> **Output Constraint:** Output *only* `[Section X]` in clean `.md` format. Do not include conversational preamble or speculate on system internals.
+
+---
+
+### Template B: Software & Deterministic Tooling Handoff (`hrd-aligned-llm-architecture` / `federated-foi-nexus`)
+> **CONTEXT RESET — ZERO-DEPENDENCY CODE MODE**  
+> **Target Repository:** `[Repository Name]` (`Python 3.11+ stdlib only` / `#![no_std] Rust`).  
+> **Design Invariants:**  
+> - `FP_OPS = 0`: Use signed 32-bit saturating `Q16.16` fixed-point integer arithmetic (`1.0 == 65536`).  
+> - `Level 0` Immutability: Primary `WitnessRecord` inputs are SHA-256 hash-pinned and read-only.  
+> - Belnap Four-Valued Lattice: Represent state strictly via `(entailed_bit, contradicted_bit)` tuples—never collapse `(1,1)` conflicts into `(0,1)`.  
+> **Task:** Write `[filename.py / lib.rs]` implementing `[specific function/gate]` plus a standalone `unittest` / `cargo test` block verifying `[edge case]`. Output code only.
+
+---
+
+### Template C: Empirical Specimen Extraction (`.jsonl` Logging)
+> **CONTEXT RESET — EMPIRICAL TELEMETRY EXTRACTION**  
+> **Task:** Convert the attached session log or court chronology into append-only `.jsonl` lines matching the schema below. Do not write narrative prose.  
+> **Schema:**  
+> `{"event_id": "str", "iso_date": "YYYY-MM-DD", "forum_or_actor": "str", "action_type": "ENUM", "procedural_bar": "str|null", "treaty_or_statute": ["str"], "belnap_state": "ENTAILED|CONTRADICTED|CONFLICTED|UNSUPPORTED", "sha256_ref": "str"}`
+
+---
+
+## 4. Post-Handoff Verification Checklist (Client-Side)
+Before committing any output generated in a fresh session:
+* [ ] Run local `.git/hooks/commit-msg` to verify zero ambiguous slash dates (`MM/DD` vs. `DD/MM`) and block unattributed evaluative qualifiers.
+* [ ] Verify all statutory and case citations against primary texts (`Cornell LII`, `ICJ-CIJ`, `OHCHR`, `Justia`).
+* [ ] Append `AI-Summary-Provenance:` metadata in the Git commit trailer to keep synthetic scaffolding (`K`) auditable against primary records (`Level 0`).
+
 # Original Specimen 
 
 ## Abstract
