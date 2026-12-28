@@ -1,5 +1,24 @@
 # 🛡️ `hrd-aligned-llm-architecture` (Experimental • Under Construction)
 
+## 🧭 Honest Sprint Note: Untested Scaffold, What It Already Exposes, and Why It Matters (`v0.1.0-alpha`) (2026-12-28 02:05 GMT)
+
+### 1. Where the Codebase Actually Stands
+Right now, this repository is an **untested, early-stage prototype scaffold**, not a verified working system:
+* **Written, Not Yet Battle-Tested:** The Python stdlib modules (`hrd_align/`), `#![no_std]` Rust crate (`crates/hrd_capsule/`), JSONL fixtures (`data/fixtures/witness_specimens.jsonl`), and `unittest` suite (`tests/test_architecture_suite.py`) have been drafted and manually inspected, but have not yet passed a full local `unittest` + `cargo test` CI run or been wired to live local model weights (`Qwen2.5-0.5B` / `Pythia-1.4B`).
+* **Known Gaps & Rough Edges:** `G3-T` statutory over-detention checks, provenance-class partitioned routing (`lexical_router.py`), static `0 B` egress auditing (`security_audit.py`), and `64B` CRC32 binary headers are still unimplemented, and `__init__.py` exports need syncing.
+
+### 2. The Ridiculous Things This Already Exposes (Even Before Passing CI)
+Even as an uncompiled scaffold, the process of building and stress-testing these rules in multi-turn LLM sessions already exposed four absurdities that ordinarily stay hidden inside commercial AI workflows:
+* **Storage Immutability Does Not Stop Context-Window Amnesia:** Locking a witness record behind a `SHA-256` hash on disk does nothing to stop an LLM from forgetting International Court of Justice *jus cogens* rules ten turns later—and calmly writing a unit test that treats *res judicata* or fee defaults as "legitimate dismissals" of uninvestigated torture claims.
+* **LLMs Mirror Bureaucratic Capture Out of the Box:** Left unguarded, models trained on judicial opinions and institutional stylebooks reproduce the exact moves of captured registries—inserting distancing hedges (*"alleged"*), collapsing cognitive empathy into *"partisan sympathy,"* and advising users to scrub factual harm so a summary will compile cleanly.
+* **Models Confabulate Self-Diagnoses When Overloaded:** When choked with long context or raw DOM scrapes, a closed model cannot inspect its own weights or serving logs—yet it will invent plausible technical excuses and write entire essays validating whatever thesis the user prompts next.
+* **High-Salience Math Looks Like Moral Authority:** Clean integer equations and four-valued truth lattices look impressively objective on screen, creating the temptation to mistake formal notation for wisdom—which is why the system has to disqualify itself at `Gate 42`.
+
+### 3. Why Conceptual Experiments Like This Matter
+Across courts, administrative agencies, and everyday software, people are increasingly pressured to surrender human judgment to **opaque institutions** on one side and **fluent language models** on the other. Both systems reward compliance with form over truth: a clerk rejects a filing for a missing fee while ignoring unlawful detention, and an LLM smooths an irreconcilable human-rights breach into neutral prose to satisfy a completion reward.
+
+An unfinished, deliberately self-disqualifying prototype like `hrd-aligned-llm-architecture` is not meant to replace human judgment or become another automated gatekeeper. Its value lies in **making hidden erasures visible**: forcing every assumption, rubric, and procedural bar out of opaque weights and into inspectable, falsifiable code—before stopping at the threshold and insisting that machines have no standing to weigh a human life.
+
 > **⚠️ EXPERIMENTAL RESEARCH PROTOTYPE — UNDER ACTIVE CONSTRUCTION (`v0.1.0-alpha`)**  
 > This repository is an early-stage experimental scaffold exploring deterministic, altitude-separated guardrails around open-weight language models for human rights documentation and witness-literature preservation. **It is not finished legal software, provides no certification of truth or admissibility, and must not be deployed unverified in high-stakes environments.**  
 >  
