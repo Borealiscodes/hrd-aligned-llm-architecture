@@ -153,6 +153,8 @@ TO PROSECUTE OR EXTRADITE
 (BELGIUM v. SENEGAL)
 JUDGMENT OF 20 JULY 2012
 
+(copy pasted directly from ICJ downloaded pdf also available in full in ICJ-Actual-Rulings/144-20120720-JUD-01-00-EN.pdf )
+
    * **Why This Invariant Exists:** Storage immutability (`SHA-256`) alone does not prevent autoregressive language models from suffering context-window drift—where high-salience legal-formalist and mathematical tokens (*"res judicata,"* *"statute of limitations,"* *"false-positive rate"*) hijack attention and smuggle domestic procedural supremacy back into unit tests. Grounded in International Court of Justice jurisprudence (*Belgium v. Senegal*, *LaGrand* (Germany v. United States of America, 2001), Vienna Convention on the Law of Treaties Article 27) and the non-derogable right to redress (UNCAT Articles 12–14), this invariant prevents positive law's structural hostility to survivor epistemics from overwriting primary witness records under judicial or administrative capture.
 
 ## 6. Active Construction Roadmap
