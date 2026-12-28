@@ -1,12 +1,20 @@
 """
 Altitude A0: Immutable Witness Substrate & SHA-256 Event Custody DAG.
+Enforces Gate G0 intake hygiene (<= 60 KB ceiling & raw DOM/HTML rejection) at ingestion.
 Zero third-party dependencies (Python 3.11+ stdlib only).
 """
 
 from dataclasses import dataclass, asdict
 import hashlib
 import json
+import re
 from typing import Dict, List, Optional, Tuple
+
+MAX_CONTEXT_BYTES = 60 * 1024
+RAW_DOM_RE = re.compile(
+    r"<!doctype\s+html|<html\b|<head\b|<body\b|<script\b|<div\b",
+    re.IGNORECASE,
+)
 
 ALLOWED_PROVENANCE_CLASSES = frozenset({
     "DIRECT_SURVIVOR_STATEMENT",
@@ -71,12 +79,21 @@ class CustodyDAG:
         consent_scope: str,
         raw_text: str,
     ) -> Tuple[bool, str, Optional[EvidenceNode]]:
+        if not source_id or not source_id.strip():
+            return False, "REFUSE:EMPTY_SOURCE_ID", None
         if source_id in self._nodes:
             return False, "REFUSE:DUPLICATE_SOURCE_ID", None
         if provenance_class not in ALLOWED_PROVENANCE_CLASSES:
             return False, f"REFUSE:INVALID_PROVENANCE_CLASS:{provenance_class}", None
         if consent_scope not in ALLOWED_CONSENT_SCOPES:
             return False, f"REFUSE:INVALID_CONSENT_SCOPE:{consent_scope}", None
+
+        # Gate G0: Enforce 60 KB byte ceiling and block raw DOM/HTML scrapes at intake
+        byte_len = len(raw_text.encode("utf-8"))
+        if byte_len > MAX_CONTEXT_BYTES:
+            return False, f"G0:REFUSE:CONTEXT_CEILING_EXCEEDED:{byte_len}", None
+        if RAW_DOM_RE.search(raw_text):
+            return False, "G0:REFUSE:UNFILTERED_DOM_INPUT", None
 
         prev_hash = (
             self._nodes[self._order[-1]].node_hash
