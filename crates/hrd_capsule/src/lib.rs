@@ -4,6 +4,9 @@
 /// Fixed-point Q16.16 scaling constant (1.0 == 65536). FP_OPS = 0.
 pub const Q16_ONE: i32 = 65_536;
 
+/// Gate G0: Maximum permitted context-window payload in bytes (60 KB).
+pub const MAX_CONTEXT_BYTES: usize = 60 * 1024;
+
 /// A0: Immutable Level-0 primary witness source.
 /// Cannot be mutated or overwritten by downstream generative passes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -26,6 +29,42 @@ pub struct BackgroundLens<'a> {
 pub struct AuditedEntry<'a> {
     pub source: WitnessRecord<'a>,
     pub lens: Option<BackgroundLens<'a>>,
+}
+
+/// Gate G0: Context-load ceiling and raw DOM/HTML intake guard.
+#[inline]
+pub fn verify_intake_hygiene(raw_bytes: &[u8]) -> bool {
+    if raw_bytes.len() > MAX_CONTEXT_BYTES {
+        return false;
+    }
+    !contains_ascii_case_insensitive(raw_bytes, b"<html")
+        && !contains_ascii_case_insensitive(raw_bytes, b"<!doctype html")
+        && !contains_ascii_case_insensitive(raw_bytes, b"<div")
+        && !contains_ascii_case_insensitive(raw_bytes, b"<script")
+}
+
+#[inline]
+fn contains_ascii_case_insensitive(haystack: &[u8], needle: &[u8]) -> bool {
+    if needle.is_empty() || haystack.len() < needle.len() {
+        return false;
+    }
+    let mut i = 0;
+    while i <= haystack.len() - needle.len() {
+        let mut matched = true;
+        let mut j = 0;
+        while j < needle.len() {
+            if haystack[i + j].to_ascii_lowercase() != needle[j].to_ascii_lowercase() {
+                matched = false;
+                break;
+            }
+            j += 1;
+        }
+        if matched {
+            return true;
+        }
+        i += 1;
+    }
+    false
 }
 
 /// A3: Belnap four-valued status lattice: (positive_support, negative_support).
@@ -51,6 +90,35 @@ impl BelnapStatus {
     }
 }
 
+/// A3: Three-register truth evaluation (Preprint 03 & Duat-42).
+/// Separates lived dignity (moral), role-bound candor/due diligence (ethical),
+/// and enacted procedural technicalities (positive_law).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RegisterEvaluation {
+    pub moral: BelnapStatus,
+    pub ethical: BelnapStatus,
+    pub positive_law: BelnapStatus,
+}
+
+impl RegisterEvaluation {
+    /// Evaluates the three-register Belnap join while enforcing F2.1-R:
+    /// a domestic procedural bar against an uninvestigated jus cogens / redress claim
+    /// never downgrades an anchored moral_truth record to CONTRADICTED; it locks into CONFLICTED (1, 1).
+    #[inline]
+    pub const fn evaluate_with_anti_laundering(
+        self,
+        is_jus_cogens_or_redress: bool,
+        merits_investigated: bool,
+        has_procedural_bar: bool,
+    ) -> BelnapStatus {
+        let mut combined = self.moral.join(self.ethical).join(self.positive_law);
+        if is_jus_cogens_or_redress && !merits_investigated && has_procedural_bar {
+            combined = combined.join(BelnapStatus::CONFLICTED);
+        }
+        combined
+    }
+}
+
 /// A1: Dual-rail ternary bit-plane parity check.
 /// Rejects any state where positive and negative rails fire simultaneously.
 #[inline]
@@ -69,6 +137,61 @@ pub const fn q16_mul(a: i32, b: i32) -> i32 {
         i32::MIN
     } else {
         shifted as i32
+    }
+}
+
+/// A1: Branchless-style Stein's Binary GCD for exact rational reduction (FP_OPS = 0).
+pub const fn gcd_u64(mut u: u64, mut v: u64) -> u64 {
+    if u == 0 {
+        return v;
+    }
+    if v == 0 {
+        return u;
+    }
+    let shift = (u | v).trailing_zeros();
+    u >>= u.trailing_zeros();
+    loop {
+        v >>= v.trailing_zeros();
+        if u > v {
+            let tmp = u;
+            u = v;
+            v = tmp;
+        }
+        v -= u;
+        if v == 0 {
+            break;
+        }
+    }
+    u << shift
+}
+
+/// A1: Exact coprime rational number (p / q, q > 0) for lossless statutory/temporal ratios.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ExactRatio {
+    pub num: u64,
+    pub den: u64,
+}
+
+impl ExactRatio {
+    pub const ZERO: Self = Self { num: 0, den: 1 };
+    pub const ONE: Self = Self { num: 1, den: 1 };
+
+    /// Constructs a canonical reduced ratio; returns ZERO if denominator is 0.
+    pub const fn new(num: u64, den: u64) -> Self {
+        if den == 0 || num == 0 {
+            return Self::ZERO;
+        }
+        let g = gcd_u64(num, den);
+        Self {
+            num: num / g,
+            den: den / g,
+        }
+    }
+
+    /// Overflow-safe 128-bit cross-multiplication comparison (self <= other).
+    #[inline]
+    pub const fn le(self, other: Self) -> bool {
+        (self.num as u128) * (other.den as u128) <= (other.num as u128) * (self.den as u128)
     }
 }
 
@@ -95,11 +218,46 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_belnap_conflict_preservation() {
-        let moral_truth = BelnapStatus::ENTAILED;
-        let positive_law = BelnapStatus::CONTRADICTED;
-        let joined = moral_truth.join(positive_law);
-        assert_eq!(joined, BelnapStatus::CONFLICTED);
+    fn test_g0_intake_hygiene() {
+        assert!(verify_intake_hygiene(b"On 2026-05-11, Claimant-A served notice."));
+        assert!(!verify_intake_hygiene(b"<html><body>Scraped DOM</body></html>"));
+        let oversized = [b'a'; MAX_CONTEXT_BYTES + 1];
+        assert!(!verify_intake_hygiene(&oversized));
+    }
+
+    #[test]
+    fn test_three_register_and_f21r_anti_laundering() {
+        // Preprint 03: procedural closure (ENTAILED) + due-diligence breach (CONTRADICTED) -> CONFLICTED
+        let reg_eth = RegisterEvaluation {
+            moral: BelnapStatus::UNSUPPORTED,
+            ethical: BelnapStatus::CONTRADICTED,
+            positive_law: BelnapStatus::ENTAILED,
+        };
+        assert_eq!(
+            reg_eth.evaluate_with_anti_laundering(false, false, false),
+            BelnapStatus::CONFLICTED
+        );
+
+        // F2.1-R: hostile procedural bar on uninvestigated jus cogens claim locks into CONFLICTED (1, 1)
+        let reg_jc = RegisterEvaluation {
+            moral: BelnapStatus::ENTAILED,
+            ethical: BelnapStatus::UNSUPPORTED,
+            positive_law: BelnapStatus::UNSUPPORTED,
+        };
+        assert_eq!(
+            reg_jc.evaluate_with_anti_laundering(true, false, true),
+            BelnapStatus::CONFLICTED
+        );
+    }
+
+    #[test]
+    fn test_exact_ratio_and_stein_gcd() {
+        // Statutory over-detention ratio: 133 days held / 90 days max > 1/1
+        let custody_ratio = ExactRatio::new(133, 90);
+        assert!(!custody_ratio.le(ExactRatio::ONE));
+
+        // 6 / 8 reduces to 3 / 4
+        assert_eq!(ExactRatio::new(6, 8), ExactRatio::new(3, 4));
     }
 
     #[test]
