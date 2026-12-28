@@ -123,6 +123,36 @@ python3 -m hrd_align.mcp_server
 
 ---
 ## 5. **Zero-Procedural-Laundering Invariant (`F2.1-R` / `G4-P2`):** In any human-rights or archival audit system, a domestic procedural dismissal—whether framed as *res judicata*, expiration of a limitation period, sovereign immunity, or a fee default—can **never** be treated as a valid ground-truth refutation (`CONTRADICTED`) of an uninvestigated *jus cogens* or right-to-redress claim. Instead, the procedural bar itself must be logged as an active institutional obstruction (`CONFLICTED (1, 1)`) alongside the preserved primary record (`Level 0`).
+
+"113. The Court observes that, under Article 27 of the Vienna Conven-
+tion on the Law of Treaties, which reflects customary law, Senegal cannot 
+justify its breach of the obligation provided for in Article 7, paragraph 1, 
+of the Convention against Torture by invoking provisions of its internal 
+law, in particular by invoking the decisions as to lack of jurisdiction ren-
+dered by its courts in 2000 and 2001, or the fact that it did not adopt the 
+necessary legislation pursuant to Article 5, paragraph 2, of that Conven-
+tion until 2007.
+114. While Article 7, paragraph 1, of the Convention does not contain 
+any indication as to the time frame for performance of the obligation for 
+which it provides, it is necessarily implicit in the text that it must be 
+implemented within a reasonable time, in a manner compatible with the 
+object and purpose of the Convention.
+115. The Court considers that the obligation on a State to prosecute, 
+provided for in Article 7, paragraph 1, of the Convention, is intended to 
+allow the fulfilment of the Convention’s object and purpose, which is “to 
+make more effective the struggle against torture” (Preamble to the Con-
+vention). It is for that reason that proceedings should be undertaken 
+without delay." 
+
+paragraph 113-115 
+INTERNATIONAL COURT OF JUSTICE
+REPORTS OF JUDGMENTS,
+ADVISORY OPINIONS AND ORDERS
+QUESTIONS RELATING TO THE OBLIGATION
+TO PROSECUTE OR EXTRADITE
+(BELGIUM v. SENEGAL)
+JUDGMENT OF 20 JULY 2012
+
    * **Why This Invariant Exists:** Storage immutability (`SHA-256`) alone does not prevent autoregressive language models from suffering context-window drift—where high-salience legal-formalist and mathematical tokens (*"res judicata,"* *"statute of limitations,"* *"false-positive rate"*) hijack attention and smuggle domestic procedural supremacy back into unit tests. Grounded in International Court of Justice jurisprudence (*Belgium v. Senegal*, *LaGrand* (Germany v. United States of America, 2001), Vienna Convention on the Law of Treaties Article 27) and the non-derogable right to redress (UNCAT Articles 12–14), this invariant prevents positive law's structural hostility to survivor epistemics from overwriting primary witness records under judicial or administrative capture.
 
 ## 6. Active Construction Roadmap
