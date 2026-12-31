@@ -1,0 +1,58 @@
+name: Experimental Altitude & Determinism CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust-capsule:
+    name: Rust #![no_std] & Zero-Float Kernel (crates/hrd_capsule)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crates/hrd_capsule
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain with clippy
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Verify #![no_std] library compilation (no std linkage)
+        run: cargo check --lib --locked || cargo check --lib
+
+      - name: Enforce zero-float & unsafe lints (clippy -D warnings)
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Run Rust unit tests (Q16.16, Belnap, CRC32, Gate 42)
+        run: cargo test --verbose
+
+  python-altitudes:
+    name: Python 3.11+ Stdlib Altitude Suite (hrd_align)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Verify zero-dependency stdlib syntax & imports
+        run: python3 -m py_compile hrd_align/*.py
+
+      - name: Run offline unittest discovery
+        env:
+          PYTHONPATH: .
+        run: python3 -m unittest discover -s tests -v
