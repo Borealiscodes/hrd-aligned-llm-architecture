@@ -177,7 +177,7 @@ fn contains_ascii_case_insensitive(haystack: &[u8], needle: &[u8]) -> bool {
         let mut matched = true;
         let mut j = 0;
         while j < needle.len() {
-            if haystack[i + j].to_ascii_lowercase() != needle[j].to_ascii_lowercase() {
+            if !haystack[i + j].eq_ignore_ascii_case(&needle[j]) {
                 matched = false;
                 break;
             }
@@ -190,6 +190,7 @@ fn contains_ascii_case_insensitive(haystack: &[u8], needle: &[u8]) -> bool {
     }
     false
 }
+
 
 /// A3: Belnap four-valued status lattice: (positive_support, negative_support).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -265,6 +266,7 @@ pub const fn q16_mul(a: i32, b: i32) -> i32 {
 }
 
 /// A1: Branchless-style Stein's Binary GCD for exact rational reduction (FP_OPS = 0).
+#[allow(clippy::manual_swap)]
 pub const fn gcd_u64(mut u: u64, mut v: u64) -> u64 {
     if u == 0 {
         return v;
